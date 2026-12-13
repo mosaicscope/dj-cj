@@ -362,12 +362,12 @@ function buildFolder(){
 function updBurst(t){
  var d=Math.min(.25,t-FX.lt);FX.lt=t;
  if(FX.st===1){FX.a=Math.min(1,FX.a+d/1.2);if(FX.a>=1){FX.st=2;FX.b=0}}
- else if(FX.st===2){FX.b=Math.min(1,FX.b+d/1.8);if(FX.b>=1){FX.st=3;FX.mk=0}}
+ else if(FX.st===2){FX.b=Math.min(1,FX.b+d/1.8);if(FX.b>=1){FX.st=3;FX.mk=0;FX.t3=t;FX.landed=0}}
  else if(FX.st===3){FX.mk=Math.min(1,FX.mk+d/.7)}
  else if(FX.st===4){FX.fd=Math.min(1,FX.fd+d/.7);if(FX.fd>=1){FX.st=0;FX.mk=0;FX.fd=0;FX.b=0;FX.a=0}}
  else if(FX.st===5){FX.a=Math.max(0,FX.a-d/1.0);if(FX.a<=0){FX.st=0;FX.mk=0}}
  FX.M=FX.st===3?easeIO(FX.mk):0;
- group.visible=(FX.st===0||FX.st===3)&&!DLX.broke;
+ group.visible=(FX.st===0||(FX.st===3&&t-(FX.t3||0)>.5))&&!DLX.broke;
  if(!burstPts)return;
  burstPts.visible=FX.st!==0;
  burstMat.uniforms.uA.value=1-Math.pow(1-FX.a,3);burstMat.uniforms.uFade.value=FX.st===4?easeIO(FX.fd):0;
@@ -650,7 +650,7 @@ var DL_URL="https://github.com/mosaicscope/dj-cj/releases/latest/download/DJ-CJ-
 var DLX={on:false,t0:0,broke:false,ch:[],cv:null,cx:null,snap:null,box:null,bt:0};
 function getInstaller(){var a=document.createElement("a");a.href=DL_URL;a.setAttribute("download","");a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 function startDLX(){DLX.on=true;DLX.t0=clock.getElapsedTime()}
-if(location.search.indexOf("test")>=0)window.__dj={go:function(){FX.st=3;FX.mk=1;FX.a=1;FX.b=1;setTimeout(startDLX,1500)},s:function(){return{on:DLX.on,broke:DLX.broke,ch:DLX.ch.length,folder:!!(FOLDER.mesh&&FOLDER.mesh.visible),logo:group.visible}}};
+if(location.search.indexOf("test")>=0)window.__dj={go:function(){FX.st=3;FX.mk=1;FX.a=1;FX.b=1;FX.t3=clock.getElapsedTime();FX.landed=0;setTimeout(startDLX,3000)},enter:function(){FX.st=3;FX.mk=0;FX.a=1;FX.b=1;FX.t3=clock.getElapsedTime();FX.landed=0},s:function(){return{on:DLX.on,broke:DLX.broke,ch:DLX.ch.length,folder:!!(FOLDER.mesh&&FOLDER.mesh.visible),logo:group.visible}}};
 function shatterNow(){
  // render the logo alone (folder hidden for this one frame) and cut it out
  var fv=FOLDER.mesh?FOLDER.mesh.visible:false,bv=burstPts?burstPts.visible:false;
@@ -747,6 +747,9 @@ group.rotation.y=ry;
 group.rotation.x=rx;group.position.set(0,Math.sin(t*.9)*.05*(1-FX.M)-.2*FX.M,.34*FX.M);
 
 group.scale.setScalar((.85+.15*depthT)*(1-.55*FX.M));
+if(FX.st===3&&FX.t3!==undefined){var ek=Math.min(1,Math.max(0,(t-FX.t3-.5)/1.1)),e3=1-Math.pow(1-ek,3),ov=ek<1?Math.sin(ek*Math.PI)*.1:0;
+ group.rotation.y+=(1-e3)*Math.PI*2;group.position.z+=(1-e3)*4.5;group.scale.multiplyScalar(.25+.75*e3+ov);
+ if(ek>=1&&!FX.landed){FX.landed=1;pulse=1}}
 pulse*=.94;shared.uPulse.value=pulse*.5;
 shared.uLight.value.set(Math.sin(t*.7)+shared.uMouse.value.x*1.5,.6+shared.uMouse.value.y,1);
 if(introOn){var ik=Math.min(1,(t-introT0)/4.5);zoom=12+(1-12)*easeIO(ik);if(ik>=1)introOn=false}
